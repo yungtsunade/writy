@@ -103,7 +103,15 @@ header{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .logo svg{width:28px;height:28px;image-rendering:pixelated}
 .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 
-aside{background:var(--panel);display:flex;flex-direction:column;min-height:0;margin:4px}
+aside{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:16px;min-height:0}
+.panel{background:var(--panel);display:flex;flex-direction:column;min-height:0;margin:4px}
+.cards-body{flex:1;min-height:0;overflow:auto;padding:4px 12px 12px;display:flex}
+.cards-empty{margin:auto;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:8px}
+.cards-empty p{font-size:8px;line-height:1.7;margin:0;opacity:.75;max-width:180px}
+.card-back{width:54px;height:74px;background:var(--lilac);position:relative;
+  box-shadow:-3px 0 0 0 var(--ink),3px 0 0 0 var(--ink),0 -3px 0 0 var(--ink),0 3px 0 0 var(--ink),5px 6px 0 0 rgba(59,42,74,.18);
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 4px,transparent 4px 8px)}
+.card-back i{position:absolute;inset:22px 15px;background:var(--butter);box-shadow:0 0 0 3px var(--ink)}
 .side-head{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 6px;font-size:10px}
 .search{margin:6px 12px 10px;padding:8px 10px;font-family:'Pixelify Sans',sans-serif;font-size:15px;
   background:var(--paper);color:var(--ink);border:0;box-shadow:inset 0 0 0 3px var(--ink);outline:none}
@@ -213,7 +221,7 @@ body.focus header .logo h1{opacity:.4}
 .side-toggle{display:none}
 @media (max-width:760px){
   .app{grid-template-columns:1fr;padding:12px 12px 10px;gap:12px}
-  aside{position:fixed;left:12px;top:70px;bottom:60px;width:min(300px,82vw);z-index:40;transform:translateX(-120%);transition:transform .15s steps(4)}
+  aside{position:fixed;left:12px;top:70px;bottom:60px;width:min(300px,82vw);z-index:40;gap:12px;transform:translateX(-120%);transition:transform .15s steps(4)}
   body.drawer aside{transform:none}
   .side-toggle{display:inline-block}
   .logo h1{font-size:11px}
@@ -289,10 +297,21 @@ body.sticky-mode > *:not(.sticky-win){display:none!important}
     </div>
   </header>
 
-  <aside class="px-drop" id="side">
-    <div class="side-head"><span>DOKUMENTE</span><span id="docCount">0</span></div>
-    <input class="search" id="search" placeholder="Suchen …" aria-label="Dokumente durchsuchen">
-    <ul class="doclist" id="list"></ul>
+  <aside id="side">
+    <section class="panel px-drop" aria-label="Dokumente">
+      <div class="side-head"><span>DOKUMENTE</span><span id="docCount">0</span></div>
+      <input class="search" id="search" placeholder="Suchen …" aria-label="Dokumente durchsuchen">
+      <ul class="doclist" id="list"></ul>
+    </section>
+    <section class="panel px-drop" id="cards" aria-label="Trading Cards">
+      <div class="side-head"><span>TRADING CARDS</span><span id="cardCount">0</span></div>
+      <div class="cards-body" id="cardsBody">
+        <div class="cards-empty">
+          <div class="card-back" aria-hidden="true"><i></i></div>
+          <p>Hier sammelst du bald deine Trading Cards.</p>
+        </div>
+      </div>
+    </section>
   </aside>
 
   <main>
