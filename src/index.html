@@ -98,7 +98,9 @@ body{
 /* layout */
 .app{display:grid;grid-template-columns:260px 1fr;grid-template-rows:auto 1fr auto;height:100vh;gap:16px;padding:16px 20px 14px}
 header{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;margin-right:auto;padding:4px 6px}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 6px}
+.deck-slot{flex:1;display:flex;justify-content:center;min-width:0}
+body.no-cards .deck-slot{visibility:hidden}
 .logo h1{font-size:14px;margin:0;letter-spacing:1px;text-shadow:2px 2px 0 var(--berry)}
 .logo svg{width:28px;height:28px;image-rendering:pixelated}
 .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -198,7 +200,7 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:18px;flex-wrap:wrap;
 
 /* focus mode */
 body.focus .app{grid-template-columns:1fr}
-body.focus aside,body.focus header .toolbar .hide-focus,body.focus .side-toggle{display:none}
+body.focus aside,body.focus header .toolbar .hide-focus,body.focus #bDeck,body.focus .side-toggle{display:none}
 body.focus main{max-width:900px;width:100%;margin:4px auto}
 body.focus header .logo h1{opacity:.4}
 
@@ -294,12 +296,12 @@ body.sticky-mode > *:not(.sticky-win){display:none!important}
       </svg>
       <h1>WRITY</h1>
     </div>
+    <div class="deck-slot"><button class="btn berry" id="bDeck" title="Deine Trading Cards">DECK</button></div>
     <div class="toolbar">
       <button class="btn ghost side-toggle" id="bSide" aria-label="Dokumente zeigen">DOKS</button>
       <button class="btn mint hide-focus" id="bNew">+ NEU</button>
       <button class="btn sky hide-focus" id="bImport">IMPORT</button>
       <button class="btn sky hide-focus" id="bExport">EXPORT</button>
-      <button class="btn berry hide-focus" id="bDeck" title="Deine Trading Cards">DECK</button>
       <button class="btn lilac" id="bFocus" title="Fokusmodus (Esc beendet)">FOKUS</button>
       <button class="btn ghost hide-focus" id="bSettings">OPTIONEN</button>
       <input type="file" id="file" class="sr" accept=".txt,.md,.markdown,text/plain,text/markdown" multiple>
