@@ -220,7 +220,9 @@ body.focus header .logo h1{opacity:.4}
 
 .side-toggle{display:none}
 @media (max-width:760px){
-  .app{grid-template-columns:1fr;padding:12px 12px 10px;gap:12px}
+  .app{grid-template-columns:minmax(0,1fr);padding:12px 12px 10px;gap:12px}
+  header,main,.paper{min-width:0}
+  .toolbar{gap:2px}
   aside{position:fixed;left:12px;top:70px;bottom:60px;width:min(300px,82vw);z-index:40;gap:12px;transform:translateX(-120%);transition:transform .15s steps(4)}
   body.drawer aside{transform:none}
   .side-toggle{display:inline-block}
@@ -234,7 +236,11 @@ body.focus header .logo h1{opacity:.4}
 @media (prefers-reduced-motion:reduce){
   .mascot svg,.zzz{animation:none!important}
 }
-body.no-cards #cards{display:none}
+body.no-cards #cards,body.no-cards #bDeck{display:none}
+.deck-modal{width:min(560px,100%)}
+.deck-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:14px;margin:4px 4px 18px}
+.deck-slots i{display:block;aspect-ratio:5/7;background:var(--paper);box-shadow:inset 0 0 0 3px var(--ink-soft);
+  background-image:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--ink-soft) 15%,transparent) 6px 8px)}
 body.no-cards aside{grid-template-rows:minmax(0,1fr)}
 body.no-companion .mascot,body.no-companion .bubble,body.no-companion .zzz{display:none!important}
 .desk-only{display:none!important}
@@ -293,6 +299,7 @@ body.sticky-mode > *:not(.sticky-win){display:none!important}
       <button class="btn mint hide-focus" id="bNew">+ NEU</button>
       <button class="btn sky hide-focus" id="bImport">IMPORT</button>
       <button class="btn sky hide-focus" id="bExport">EXPORT</button>
+      <button class="btn berry hide-focus" id="bDeck" title="Deine Trading Cards">DECK</button>
       <button class="btn lilac" id="bFocus" title="Fokusmodus (Esc beendet)">FOKUS</button>
       <button class="btn ghost hide-focus" id="bSettings">OPTIONEN</button>
       <input type="file" id="file" class="sr" accept=".txt,.md,.markdown,text/plain,text/markdown" multiple>
@@ -352,6 +359,16 @@ body.sticky-mode > *:not(.sticky-win){display:none!important}
     <div class="row desk-only" id="rowFolder"><span>SPEICHERORT</span><button class="btn sky" id="bFolder">ÄNDERN</button><span class="folder-path" id="folderPath"></span></div>
     <div class="row"><span>WRITY (SCHREIB-BUDDY)</span><button class="btn lilac" id="bComp">ÖFFNEN ›</button></div>
     <div class="row"><span>TRADING CARDS</span><button class="btn lilac" id="bCards">ÖFFNEN ›</button></div>
+    <div class="actions"><button class="btn mint" data-close>FERTIG</button></div>
+  </div>
+</div>
+
+<!-- deck -->
+<div class="scrim" id="mDeck">
+  <div class="modal deck-modal px-drop" role="dialog" aria-modal="true" aria-labelledby="hDeck">
+    <h2 id="hDeck">DECK</h2>
+    <p>Hier stellst du bald dein Deck aus deinen Trading Cards zusammen.</p>
+    <div class="deck-slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="actions"><button class="btn mint" data-close>FERTIG</button></div>
   </div>
 </div>
@@ -815,6 +832,7 @@ $('#eCopy').onclick = async () => {
   catch(e){ closeModals(); ed.focus(); ed.select(); say('Text markiert – jetzt Strg+C drücken.', 'wiggle', 4000); }
 };
 $('#bExport').onclick = () => openModal('#mExport');
+$('#bDeck').onclick = () => { blip('click'); openModal('#mDeck'); };
 
 /* fullscreen */
 let fsOn = false;
