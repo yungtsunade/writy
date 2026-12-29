@@ -108,6 +108,48 @@ body.no-cards .deck-slot{visibility:hidden}
 aside{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:16px;min-height:0}
 .panel{background:var(--panel);display:flex;flex-direction:column;min-height:0;margin:4px}
 .cards-body{flex:1;min-height:0;overflow:auto;padding:4px 12px 12px;display:flex}
+.head-r{display:flex;align-items:center;gap:8px}
+.mini-add{font-family:var(--ui);font-size:10px;line-height:1;width:22px;height:22px;padding:0;border:0;cursor:pointer;color:#3b2a4a;background:var(--lilac);box-shadow:inset 0 0 0 2px var(--ink)}
+.mini-add:hover{filter:brightness(1.08)}
+.mini-add:focus-visible{outline:3px dashed var(--berry);outline-offset:2px}
+.cards-body{flex-direction:column}
+.panel{min-width:0}
+.cardlist{min-width:0;width:100%;box-sizing:border-box;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cardlist:empty{display:none}
+.cardrow{display:flex;align-items:center;gap:8px;padding:7px 8px;background:var(--paper);cursor:pointer;box-shadow:inset 0 0 0 2px transparent}
+.cardrow:hover,.cardrow:focus-visible{box-shadow:inset 0 0 0 2px var(--ink);outline:none}
+.cardrow .sw{width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px #3b2a4a}
+.cardrow .t{flex:1;min-width:0;font-family:'Pixelify Sans',sans-serif;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cardrow .n{font-size:7px;opacity:.7}
+.modal.card-ed{width:min(780px,100%)}
+.ce-grid{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.ce-form{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.ce-field{display:flex;flex-direction:column;gap:7px}
+.ce-label{font-size:8px;line-height:1.4}
+.ce-label em{font-style:normal;opacity:.65;margin-left:6px}
+.ce-label em.over{color:var(--berry);opacity:1}
+.ce-form input,.ce-form textarea{font-family:'Pixelify Sans',sans-serif;font-size:15px;line-height:1.4;padding:8px 10px;border:0;background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink);outline:none;resize:vertical}
+.ce-form input:focus,.ce-form textarea:focus{box-shadow:inset 0 0 0 3px var(--berry)}
+.ce-form .need{box-shadow:inset 0 0 0 3px var(--berry);animation:stflash .4s steps(2) 2}
+.ce-prev .opts{justify-content:center;flex-wrap:nowrap}
+.ce-prev .btn{font-size:9px;padding:9px 8px}
+.ce-prev{flex:0 0 268px;display:flex;flex-direction:column;align-items:center;gap:14px;margin:0 auto}
+/* trading card (layout from the design canvas, first draft) */
+.tc{width:260px;height:380px;box-sizing:border-box;padding:10px;background:var(--c1);color:#3b2a4a;font-family:'Press Start 2P',monospace;text-shadow:none;
+  box-shadow:-4px 0 0 0 #3b2a4a,4px 0 0 0 #3b2a4a,0 -4px 0 0 #3b2a4a,0 4px 0 0 #3b2a4a,8px 8px 0 0 rgba(59,42,74,.18)}
+.tc-in{height:100%;box-sizing:border-box;padding:12px;background:#fffaf0;box-shadow:inset 0 0 0 3px #3b2a4a;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.tc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:7px;line-height:1;flex:none}
+.tc-head .k{display:flex;align-items:center;gap:6px}
+.tc .tc-title{margin:0;font-family:'Pixelify Sans',sans-serif;font-size:15px;line-height:1.4;font-weight:400;height:23px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-art{height:103px;flex:none;display:flex;align-items:center;justify-content:center;background-color:var(--c2);background-image:repeating-linear-gradient(45deg,rgba(59,42,74,.06) 0 4px,transparent 4px 8px);box-shadow:inset 0 0 0 3px #3b2a4a}
+.tc .tc-text{margin:0;font-family:'Pixelify Sans',sans-serif;font-size:15px;line-height:1.4;max-height:84px;overflow:hidden;overflow-wrap:anywhere}
+.tc-label{font-size:7px;line-height:1;flex:none}
+.tc .tc-detail{margin:0;font-family:'Pixelify Sans',sans-serif;font-size:14px;line-height:1.4;min-height:0;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line}
+.tc .tc-tpl{margin:0;padding:8px 10px;font-family:'Pixelify Sans',sans-serif;font-size:14px;line-height:1.35;background:var(--c2);box-shadow:inset 0 0 0 2px #3b2a4a;flex:none;max-height:92px;overflow:hidden}
+.tc-empty{opacity:.45}
+.tc-tags{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px;flex:none;max-height:44px;overflow:hidden}
+.tc-tags span{font-size:7px;line-height:1;padding:6px 7px;background:#fff4e0;box-shadow:inset 0 0 0 2px #3b2a4a}
+@media (max-width:760px){.ce-prev{flex-basis:100%}}
 .cards-empty{margin:auto;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:8px}
 .cards-empty p{font-size:8px;line-height:1.7;margin:0;opacity:.75;max-width:180px}
 .card-back{width:54px;height:74px;background:var(--lilac);position:relative;
@@ -315,11 +357,12 @@ body.sticky-mode > *:not(.sticky-win){display:none!important}
       <ul class="doclist" id="list"></ul>
     </section>
     <section class="panel px-drop" id="cards" aria-label="Trading Cards">
-      <div class="side-head"><span>TRADING CARDS</span><span id="cardCount">0</span></div>
+      <div class="side-head"><span>TRADING CARDS</span><span class="head-r"><span id="cardCount">0</span><button class="mini-add" id="bCardNew" title="Neue Karte" aria-label="Neue Karte erstellen">+</button></span></div>
       <div class="cards-body" id="cardsBody">
-        <div class="cards-empty">
+        <ul class="cardlist" id="cardList"></ul>
+        <div class="cards-empty" id="cardsEmpty">
           <div class="card-back" aria-hidden="true"><i></i></div>
-          <p>Hier sammelst du bald deine Trading Cards.</p>
+          <p>Noch keine Karten. Mit + erstellst du deine erste.</p>
         </div>
       </div>
     </section>
@@ -369,9 +412,31 @@ body.sticky-mode > *:not(.sticky-win){display:none!important}
 <div class="scrim" id="mDeck">
   <div class="modal deck-modal px-drop" role="dialog" aria-modal="true" aria-labelledby="hDeck">
     <h2 id="hDeck">DECK</h2>
-    <p>Hier stellst du bald dein Deck aus deinen Trading Cards zusammen.</p>
+    <p>Hier stellst du bald dein Deck aus deinen Trading Cards zusammen. Neue Karten legst du schon jetzt an.</p>
     <div class="deck-slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="actions"><button class="btn mint" data-close>FERTIG</button></div>
+    <div class="actions"><button class="btn lilac" id="bDeckNew">+ KARTE</button><span style="flex:1"></span><button class="btn mint" data-close>FERTIG</button></div>
+  </div>
+</div>
+
+<!-- card editor -->
+<div class="scrim" id="mCardEd">
+  <div class="modal card-ed px-drop" role="dialog" aria-modal="true" aria-labelledby="hCardEd">
+    <h2 id="hCardEd">NEUE KARTE</h2>
+    <div class="ce-grid">
+      <form class="ce-form" id="ceForm" autocomplete="off">
+        <div class="ce-field"><span class="ce-label">ART</span><span class="opts" id="ceKind"></span></div>
+        <label class="ce-field"><span class="ce-label">TITEL <em id="ceTitleN">0/25</em></span><input id="ceTitle" maxlength="60" placeholder="z. B. Rückwärts gliedern"></label>
+        <label class="ce-field"><span class="ce-label">KURZTEXT · VORDERSEITE <em id="ceShortN">0/120</em></span><textarea id="ceShort" rows="3" maxlength="300" placeholder="Worum geht es, in ein, zwei Sätzen?"></textarea></label>
+        <label class="ce-field"><span class="ce-label">AUSFÜHRUNG · RÜCKSEITE</span><textarea id="ceDetail" rows="4" placeholder="Erklärung, Beispiel, wann man sie einsetzt"></textarea></label>
+        <label class="ce-field" id="ceTplWrap"><span class="ce-label">VORLAGE <em>Lücken in [eckigen Klammern]</em></span><textarea id="ceTpl" rows="3" placeholder="Nachdem gezeigt wurde, dass [Ergebnis], …"></textarea></label>
+        <label class="ce-field"><span class="ce-label">SCHLAGWORTE <em>mit Komma trennen</em></span><input id="ceTags" placeholder="Gliederung, Kapitel"></label>
+      </form>
+      <div class="ce-prev">
+        <div id="cePreview"></div>
+        <span class="opts" id="ceSide"></span>
+      </div>
+    </div>
+    <div class="actions"><button class="btn berry" id="ceDel">LÖSCHEN</button><span style="flex:1"></span><button class="btn ghost" data-close>ABBRECHEN</button><button class="btn mint" id="ceSave">SPEICHERN</button></div>
   </div>
 </div>
 
@@ -836,6 +901,135 @@ $('#eCopy').onclick = async () => {
 $('#bExport').onclick = () => openModal('#mExport');
 $('#bDeck').onclick = () => { blip('click'); openModal('#mDeck'); };
 
+/* ---------- trading cards: data + editor ---------- */
+S.cards = Array.isArray(S.cards) ? S.cards : [];
+const CARD_ICONS = {
+  bulb:   ["..kkkk..",".kyyyyk.","kyywyyyk","kyyyyyyk",".kyyyyk.","..kyyk..","..kkkk..","...kk..."],
+  compass:["..kkkk..",".kwwwwk.","kwwwwrwk","kwwwrrwk","kwwrrwwk","kwrwwwwk",".kwwwwk.","..kkkk.."],
+  brick:  ["kkkkkkkk","kgggkggk","kgggkggk","kkkkkkkk","kggkgggk","kggkgggk","kkkkkkkk","........"]
+};
+const ICON_COL = {k:'#3b2a4a', y:'#ffd166', w:'#ffffff', r:'#ff6f91', g:'#6fd6b6'};
+const KINDS = {
+  tipp:      {label:'TIPP',        icon:'bulb',    c1:'#ffd166', c2:'#fff1c7'},
+  strategie: {label:'STRATEGIE',   icon:'compass', c1:'#8ecae6', c2:'#dff0f8'},
+  element:   {label:'TEXTELEMENT', icon:'brick',   c1:'#6fd6b6', c2:'#d8f6ec'}
+};
+const LIMITS = {title:25, short:120};
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function cardIcon(name, size){
+  let r = '';
+  CARD_ICONS[name].forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${ICON_COL[ch]}"/>`; }));
+  return `<svg width="${size}" height="${size}" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+}
+const parseTags = t => String(t || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 6);
+function cardHTML(c, side){
+  const k = KINDS[c.kind] || KINDS.tipp;
+  const num = '#' + String(c.num || 0).padStart(3, '0');
+  const title = c.title ? esc(c.title) : '<span class="tc-empty">Titel</span>';
+  const tags = (c.tags || []).map(t => `<span>${esc(t.toUpperCase())}</span>`).join('');
+  let body;
+  if (side === 'back'){
+    body = `<div class="tc-label">AUSFÜHRUNG</div>
+      <p class="tc-detail">${c.detail ? esc(c.detail) : '<span class="tc-empty">Noch keine Ausführung.</span>'}</p>` +
+      (c.kind === 'element' ? `<div class="tc-label">VORLAGE</div><p class="tc-tpl">${c.template ? esc(c.template) : '<span class="tc-empty">Noch keine Vorlage.</span>'}</p>` : '');
+  } else {
+    body = `<div class="tc-art">${cardIcon(k.icon, 56)}</div>
+      <p class="tc-text">${c.short ? esc(c.short) : '<span class="tc-empty">Kurztext</span>'}</p>`;
+  }
+  return `<div class="tc" style="--c1:${k.c1};--c2:${k.c2}" role="img" aria-label="Karte ${esc(c.title || '')}">
+    <div class="tc-in">
+      <div class="tc-head"><span class="k">${cardIcon(k.icon, 14)}${side === 'back' ? 'RÜCKSEITE' : k.label}</span><span>${num}</span></div>
+      <h3 class="tc-title">${title}</h3>
+      ${body}
+      <div class="tc-tags">${tags}</div>
+    </div></div>`;
+}
+function renderCards(){
+  const list = $('#cardList'); if (!list) return;
+  list.innerHTML = '';
+  const cards = [...S.cards].sort((a, b) => a.num - b.num);
+  cards.forEach(c => {
+    const k = KINDS[c.kind] || KINDS.tipp;
+    const li = document.createElement('li');
+    li.className = 'cardrow'; li.tabIndex = 0;
+    li.innerHTML = `<span class="sw" style="background:${k.c1}">${cardIcon(k.icon, 14)}</span><span class="t"></span><span class="n">#${String(c.num).padStart(3,'0')}</span>`;
+    li.querySelector('.t').textContent = c.title;
+    li.title = k.label + ': ' + c.title;
+    li.onclick = () => openCardEditor(c.id);
+    li.onkeydown = e => { if (e.key === 'Enter') openCardEditor(c.id); };
+    list.appendChild(li);
+  });
+  $('#cardCount').textContent = S.cards.length;
+  $('#cardsEmpty').style.display = S.cards.length ? 'none' : '';
+}
+
+let ceCard = null, ceSide = 'front', ceDelArmed = false;
+function ceRead(){
+  return Object.assign({}, ceCard, {
+    title: $('#ceTitle').value.trim(), short: $('#ceShort').value.trim(), detail: $('#ceDetail').value.trim(),
+    template: $('#ceTpl').value.trim(), tags: parseTags($('#ceTags').value)
+  });
+}
+function ceCount(id, out, lim){
+  const n = $(id).value.trim().length, el = $(out);
+  el.textContent = n + '/' + lim; el.classList.toggle('over', n > lim);
+}
+function cePreview(){
+  const c = ceRead();
+  $('#cePreview').innerHTML = cardHTML(c, ceSide);
+  $('#ceTplWrap').style.display = c.kind === 'element' ? '' : 'none';
+  ceCount('#ceTitle', '#ceTitleN', LIMITS.title);
+  ceCount('#ceShort', '#ceShortN', LIMITS.short);
+}
+function ceRenderOpts(){
+  const kindEl = $('#ceKind'); kindEl.innerHTML = '';
+  Object.entries(KINDS).forEach(([key, k]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost' + (ceCard.kind === key ? ' on' : ''); b.textContent = k.label;
+    b.onclick = () => { ceCard.kind = key; blip('click'); ceRenderOpts(); cePreview(); };
+    kindEl.appendChild(b);
+  });
+  const sideEl = $('#ceSide'); sideEl.innerHTML = '';
+  [['front','VORDERSEITE'],['back','RÜCKSEITE']].forEach(([key, label]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost' + (ceSide === key ? ' on' : ''); b.textContent = label;
+    b.onclick = () => { ceSide = key; ceRenderOpts(); cePreview(); };
+    sideEl.appendChild(b);
+  });
+}
+function openCardEditor(id){
+  const existing = id ? S.cards.find(c => c.id === id) : null;
+  ceCard = existing ? JSON.parse(JSON.stringify(existing))
+    : {id:null, kind:'tipp', title:'', short:'', detail:'', template:'', tags:[], num: S.cards.reduce((m, c) => Math.max(m, c.num || 0), 0) + 1};
+  ceSide = 'front'; ceDelArmed = false;
+  $('#hCardEd').textContent = existing ? 'KARTE BEARBEITEN' : 'NEUE KARTE';
+  $('#ceTitle').value = ceCard.title; $('#ceShort').value = ceCard.short; $('#ceDetail').value = ceCard.detail;
+  $('#ceTpl').value = ceCard.template || ''; $('#ceTags').value = (ceCard.tags || []).join(', ');
+  $('#ceDel').style.display = existing ? '' : 'none'; $('#ceDel').textContent = 'LÖSCHEN';
+  $('#ceTitle').classList.remove('need');
+  ceRenderOpts(); cePreview();
+  document.querySelectorAll('.scrim.open').forEach(m => m.classList.remove('open'));
+  openModal('#mCardEd');
+  setTimeout(() => $('#ceTitle').focus(), 30);
+}
+function saveCard(){
+  const c = ceRead();
+  if (!c.title){ const t = $('#ceTitle'); t.classList.remove('need'); void t.offsetWidth; t.classList.add('need'); t.focus(); say('Die Karte braucht einen Titel.', 'wiggle'); return; }
+  c.updated = Date.now();
+  if (!c.id){ c.id = uid(); c.created = c.updated; S.cards.push(c); }
+  else { const i = S.cards.findIndex(x => x.id === c.id); if (i >= 0) S.cards[i] = c; else S.cards.push(c); }
+  if (c.kind !== 'element') c.template = c.template || '';
+  persist(); renderCards(); closeModals(); blip('save'); say('Karte gespeichert!');
+}
+$('#ceForm').addEventListener('input', cePreview);
+$('#ceForm').addEventListener('submit', e => { e.preventDefault(); saveCard(); });
+$('#ceSave').onclick = saveCard;
+$('#ceDel').onclick = () => {
+  if (!ceDelArmed){ ceDelArmed = true; $('#ceDel').textContent = 'WIRKLICH LÖSCHEN?'; return; }
+  S.cards = S.cards.filter(c => c.id !== ceCard.id);
+  persist(); renderCards(); closeModals(); blip('del'); say('Karte gelöscht.', 'wiggle');
+};
+$('#bCardNew').onclick = () => openCardEditor(null);
+$('#bDeckNew').onclick = () => openCardEditor(null);
+
 /* fullscreen */
 let fsOn = false;
 function renderFull(){
@@ -1160,7 +1354,7 @@ async function init(){
   }
   ed.load(cur().text);
   lastMilestone = Math.floor(totalWords()/100);
-  renderList(); renderStats(); wake();
+  renderList(); renderStats(); renderCards(); wake();
   if (DESK) deskMainListeners();
   else { S.stickies = S.stickies.filter(st => docById(st.docId)); S.stickies.forEach(renderSticky); }
   if (firstRun) openModal('#mFolder');
