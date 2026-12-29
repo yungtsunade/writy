@@ -1,6 +1,6 @@
 [package]
 name = "writy"
-version = "1.3.0"
+version = "1.3.1"
 description = "Writy – eine kleine Schreib-App im 8-Bit-Look"
 edition = "2021"
 

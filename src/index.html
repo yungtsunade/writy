@@ -148,7 +148,11 @@ body.no-cards .cards-only{display:none!important}
 .modal.deck-modal{width:min(820px,100%)}
 .deck-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:4px 0 20px}
 .dslot{display:flex;flex-direction:column;align-items:center;gap:10px}
-.slot-empty{width:130px;height:190px;background:var(--paper);box-shadow:inset 0 0 0 3px var(--ink-soft);background-image:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--ink-soft) 15%,transparent) 6px 8px);display:flex;align-items:center;justify-content:center;font-size:8px;opacity:.75}
+.slot-empty{all:unset;box-sizing:border-box;cursor:pointer;font-family:var(--ui);color:var(--ink);width:130px;height:190px;background:var(--paper);box-shadow:inset 0 0 0 3px var(--ink-soft);background-image:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--ink-soft) 15%,transparent) 6px 8px);display:flex;align-items:center;justify-content:center;font-size:8px;opacity:.75}
+.slot-empty:hover{opacity:1;box-shadow:inset 0 0 0 3px var(--ink)}
+.slot-empty:focus-visible{outline:3px dashed var(--berry);outline-offset:4px}
+.coll-pick .thumb-card{cursor:copy}
+.coll-pick .thumb-card.taken{opacity:.35;cursor:default}
 @media (max-width:760px){.deck-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .modal.ed-modal{width:min(520px,100%)}
 .coll-sec{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:10px;margin:6px 0 12px}
@@ -390,7 +394,6 @@ body.sticky-mode > *:not(.sticky-win){display:none!important}
       <ul class="doclist" id="list"></ul>
     </section>
     <section class="panel px-drop" id="cards" aria-label="Trading Cards">
-      <div class="side-head"><span>TRADING CARDS</span><span id="cardCount">DECK 0</span></div>
       <div class="cards-body" id="cardsBody">
         <button class="card-stage" id="cardStage" title="Klick dreht die Karte um" aria-label="Gewählte Karte, Klick dreht sie um"></button>
         <div class="cards-empty" id="cardsEmpty">
@@ -445,7 +448,7 @@ body.sticky-mode > *:not(.sticky-win){display:none!important}
 <div class="scrim" id="mDeck">
   <div class="modal deck-modal px-drop" role="dialog" aria-modal="true" aria-labelledby="hDeck">
     <h2 id="hDeck">DECK</h2>
-    <p>Bis zu fünf Karten. Ein Klick auf eine Karte zeigt sie in der Seitenleiste.</p>
+    <p>Bis zu fünf Karten. Ein Klick auf einen freien Platz holt eine Karte aus der Sammlung, ein Klick auf eine Karte zeigt sie in der Seitenleiste.</p>
     <div class="deck-row" id="deckRow"></div>
     <div class="actions"><button class="btn lilac" id="bColl">SAMMLUNG</button><span style="flex:1"></span><button class="btn mint" data-close>FERTIG</button></div>
   </div>
@@ -454,7 +457,7 @@ body.sticky-mode > *:not(.sticky-win){display:none!important}
 <!-- collection -->
 <div class="scrim" id="mColl">
   <div class="modal coll-modal px-drop" role="dialog" aria-modal="true" aria-labelledby="hColl">
-    <h2 id="hColl">SAMMLUNG <em id="collN">0</em></h2>
+    <h2 id="hColl"><span id="hCollT">SAMMLUNG</span> <em id="collN">0</em></h2>
     <div class="coll-grid" id="collGrid"></div>
     <p class="coll-empty" id="collEmpty">Noch keine Karten. Neue Karten erstellst du unter OPTIONEN → TRADING CARDS → EDITOR.</p>
     <div class="actions coll-actions"><button class="btn ghost" id="collBack">‹ DECK</button><span style="flex:1"></span><button class="btn ghost" id="collPrev" aria-label="Vorige Seite">‹</button><span class="coll-page" id="collPage">SEITE 1/1</span><button class="btn ghost" id="collNext" aria-label="Nächste Seite">›</button><span style="flex:1"></span><button class="btn mint" data-close>FERTIG</button></div>
@@ -1029,7 +1032,6 @@ function fitStage(){
 function renderCards(){
   cleanDeck();
   const c = S.curCard && cardById(S.curCard), st = $('#cardStage');
-  $('#cardCount').textContent = 'DECK ' + S.deck.length;
   st.classList.toggle('on', !!c);
   $('#cardsEmpty').style.display = c ? 'none' : '';
   st.innerHTML = c ? cardHTML(c, stageSide) : '';
@@ -1064,7 +1066,9 @@ function renderDeck(){
       out.onclick = () => { S.deck = S.deck.filter(id => id !== c.id); persist(); renderCards(); renderDeck(); blip('del'); };
       slot.appendChild(out);
     } else {
-      const e = document.createElement('div'); e.className = 'slot-empty'; e.textContent = 'FREI';
+      const e = document.createElement('button'); e.className = 'slot-empty'; e.textContent = '+ KARTE';
+      e.setAttribute('aria-label', 'Karte für Platz ' + (i + 1) + ' aus der Sammlung wählen');
+      e.onclick = () => { blip('click'); openColl(true); };
       slot.appendChild(e);
     }
     row.appendChild(slot);
@@ -1073,7 +1077,7 @@ function renderDeck(){
 function openDeck(){ renderDeck(); lastFocus = document.activeElement; showOnly('#mDeck'); }
 
 /* collection: miniatures of all cards, as many pages as needed */
-let collPageNo = 0;
+let collPageNo = 0, collPick = false;
 const flipped = new Set();
 function collPerPage(){
   const g = $('#collGrid'), cw = 130, ch = 190 + 10 + 32, gap = 18;
@@ -1090,6 +1094,15 @@ function renderColl(){
   all.slice(collPageNo * per, collPageNo * per + per).forEach(c => {
     const inDeck = S.deck.includes(c.id), full = S.deck.length >= DECK_MAX;
     const cell = document.createElement('div'); cell.className = 'thumb';
+    if (collPick){
+      const m = miniCard(c, 'front', inDeck ? c.title + ' ist schon im Deck' : 'Karte ' + c.title + ' ins Deck legen', () => {
+        if (inDeck) return;
+        S.deck.push(c.id); if (!S.curCard) S.curCard = c.id;
+        persist(); renderCards(); blip('new'); say('Karte im Deck!'); openDeck();
+      });
+      if (inDeck) m.classList.add('taken');
+      cell.appendChild(m); grid.appendChild(cell); return;
+    }
     cell.appendChild(miniCard(c, flipped.has(c.id) ? 'back' : 'front', 'Karte ' + c.title + ' umdrehen', () => {
       flipped.has(c.id) ? flipped.delete(c.id) : flipped.add(c.id); renderColl();
     }));
@@ -1106,16 +1119,18 @@ function renderColl(){
     grid.appendChild(cell);
   });
   $('#collN').textContent = S.cards.length;
+  $('#hCollT').textContent = collPick ? 'KARTE FÜRS DECK WÄHLEN' : 'SAMMLUNG';
+  $('#mColl .modal').classList.toggle('coll-pick', collPick);
   $('#collEmpty').style.display = S.cards.length ? 'none' : '';
   $('#collPage').textContent = 'SEITE ' + (collPageNo + 1) + '/' + pages;
   $('#collPrev').disabled = collPageNo === 0;
   $('#collNext').disabled = collPageNo >= pages - 1;
 }
-function openColl(){ lastFocus = document.activeElement; showOnly('#mColl'); collPageNo = 0; requestAnimationFrame(renderColl); }
+function openColl(pick){ collPick = !!pick; lastFocus = document.activeElement; showOnly('#mColl'); collPageNo = 0; requestAnimationFrame(renderColl); }
 $('#collPrev').onclick = () => { collPageNo--; renderColl(); blip('click'); };
 $('#collNext').onclick = () => { collPageNo++; renderColl(); blip('click'); };
 $('#collBack').onclick = () => openDeck();
-$('#bColl').onclick = () => openColl();
+$('#bColl').onclick = () => openColl(false);
 window.addEventListener('resize', () => { if ($('#mColl').classList.contains('open')) renderColl(); });
 
 /* editor (Optionen → Trading Cards → Editor) */
