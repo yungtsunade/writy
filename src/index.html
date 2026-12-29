@@ -234,6 +234,8 @@ body.focus header .logo h1{opacity:.4}
 @media (prefers-reduced-motion:reduce){
   .mascot svg,.zzz{animation:none!important}
 }
+body.no-cards #cards{display:none}
+body.no-cards aside{grid-template-rows:minmax(0,1fr)}
 body.no-companion .mascot,body.no-companion .bubble,body.no-companion .zzz{display:none!important}
 .desk-only{display:none!important}
 body.desktop .desk-only{display:flex!important}
@@ -349,7 +351,18 @@ body.sticky-mode > *:not(.sticky-win){display:none!important}
     <div class="row"><span>SOUNDS</span><span class="opts" id="oSound"></span></div>
     <div class="row desk-only" id="rowFolder"><span>SPEICHERORT</span><button class="btn sky" id="bFolder">ÄNDERN</button><span class="folder-path" id="folderPath"></span></div>
     <div class="row"><span>WRITY (SCHREIB-BUDDY)</span><button class="btn lilac" id="bComp">ÖFFNEN ›</button></div>
+    <div class="row"><span>TRADING CARDS</span><button class="btn lilac" id="bCards">ÖFFNEN ›</button></div>
     <div class="actions"><button class="btn mint" data-close>FERTIG</button></div>
+  </div>
+</div>
+
+<!-- trading cards -->
+<div class="scrim" id="mCards">
+  <div class="modal px-drop" role="dialog" aria-modal="true" aria-labelledby="hCards">
+    <h2 id="hCards">TRADING CARDS</h2>
+    <p>Deine Sammlung unten in der linken Spalte. Ausgeschaltet bekommen die Dokumente wieder die ganze Spalte.</p>
+    <div class="row"><span>ANZEIGEN</span><span class="opts" id="oCards"></span></div>
+    <div class="actions"><button class="btn ghost" id="kBack">‹ ZURÜCK</button><button class="btn mint" data-close>FERTIG</button></div>
   </div>
 </div>
 
@@ -436,7 +449,7 @@ if (!DESK && Array.isArray(S.docs)){
   S.docs.forEach(d => { d.text = legacyToMd(d.text); });
 }
 S.bulletBase = 1;
-S.settings = Object.assign({theme:'tag', font:'pixel', size:20, goal:500, sound:true, companion:true}, S.settings||{});
+S.settings = Object.assign({theme:'tag', font:'pixel', size:20, goal:500, sound:true, companion:true, cards:true}, S.settings||{});
 const WELCOME = '# Willkommen bei Writy!\n\nHier schreibst du einfach drauflos. ' +
   (DESK ? 'Jedes Dokument wird automatisch als .md-Datei in deinem Writy-Ordner gespeichert.' : 'Alles wird automatisch in deinem Browser gespeichert.') +
   '\n\n## Formatieren wie in Obsidian\n- **fett** mit `**Text**` oder Strg+B\n- *kursiv* mit `*Text*` oder Strg+I\n- ~~durchgestrichen~~ mit `~~Text~~`, ==markiert== mit `==Text==`\n- `#`, `##`, `###` am Zeilenanfang machen Überschriften\n- `>` am Zeilenanfang macht ein Zitat, `---` eine Trennlinie\n- -> wird zu →, <- zu ←, => zu ⇒\n\n## Listen\n- `- ` oder `1. ` am Zeilenanfang startet eine Liste\n    - Tab rückt ein, Shift+Tab wieder aus\n\n> Die erste Zeile ist der Titel' + (DESK ? ' und der Dateiname' : '') + '. Klick auf Writy unten rechts, wenn du Zuspruch brauchst.\n\nDieses Dokument kannst du einfach löschen.';
@@ -679,6 +692,7 @@ function renderStats(){
 function applySettings(){
   document.documentElement.dataset.theme = S.settings.theme;
   document.body.classList.toggle('no-companion', !S.settings.companion);
+  document.body.classList.toggle('no-cards', !S.settings.cards);
   const f = FONTS[S.settings.font] || FONTS.pixel;
   $('#ed').style.setProperty('--ed-font', f.css);
   $('#ed').style.setProperty('--ed-size', Math.round(S.settings.size * f.scale) + 'px');
@@ -944,6 +958,7 @@ function renderSettings(){
   optButtons($('#oFont'), Object.entries(FONTS).map(([k,f]) => [k,f.label]), 'font');
   optButtons($('#oSound'), [[true,'AN'],[false,'AUS']], 'sound');
   optButtons($('#oComp'), [[true,'AN'],[false,'AUS']], 'companion');
+  optButtons($('#oCards'), [[true,'AN'],[false,'AUS']], 'cards');
   renderFull();
   $('#oSize').value = S.settings.size;
   $('#oGoal').value = S.settings.goal;
@@ -954,6 +969,8 @@ $('#bSettings').onclick = () => { renderSettings(); showFolderPath(); openModal(
 $('#bFolder').onclick = chooseFolder;
 $('#bFolder2').onclick = async () => { closeModals(); await chooseFolder(); };
 $('#bComp').onclick = () => { $('#mSettings').classList.remove('open'); renderSettings(); $('#mCompanion').classList.add('open'); $('#cBack').focus(); };
+$('#bCards').onclick = () => { $('#mSettings').classList.remove('open'); renderSettings(); $('#mCards').classList.add('open'); $('#kBack').focus(); };
+$('#kBack').onclick = () => { $('#mCards').classList.remove('open'); renderSettings(); $('#mSettings').classList.add('open'); $('#bCards').focus(); };
 $('#cBack').onclick = () => { $('#mCompanion').classList.remove('open'); renderSettings(); $('#mSettings').classList.add('open'); $('#bComp').focus(); };
 
 /* keys */
