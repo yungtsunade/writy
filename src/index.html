@@ -134,6 +134,29 @@ aside{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:16px;min-h
 .ce-prev .opts{justify-content:center;flex-wrap:nowrap}
 .ce-prev .btn{font-size:9px;padding:9px 8px}
 .ce-prev{flex:0 0 268px;display:flex;flex-direction:column;align-items:center;gap:14px;margin:0 auto}
+body.no-cards .cards-only{display:none!important}
+.card-stage{all:unset;cursor:pointer;display:none;margin:auto;position:relative}
+.card-stage.on{display:block}
+.card-stage:focus-visible{outline:3px dashed var(--berry);outline-offset:6px}
+.card-stage .tc{position:absolute;left:0;top:0;transform-origin:0 0}
+.modal.coll-modal{width:min(900px,100%)}
+.modal.ed-modal{width:min(520px,100%)}
+.coll-sec{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:10px;margin:6px 0 12px}
+.coll-sec em{font-style:normal;color:var(--berry)}
+.coll-hint{font-size:8px;opacity:.7}
+.coll-sec .opts{margin-left:auto}
+.coll-sec .btn{font-size:8px;padding:8px 8px}
+.coll-row,.coll-grid{display:flex;flex-wrap:wrap;gap:18px;margin:0 0 22px;min-height:40px}
+.coll-row{padding:12px;background:var(--paper);box-shadow:inset 0 0 0 3px var(--ink-soft)}
+.coll-row .note{font-size:8px;line-height:1.7;opacity:.7;align-self:center}
+.thumb{display:flex;flex-direction:column;align-items:center;gap:10px}
+.thumb-card{all:unset;cursor:pointer;width:130px;height:190px;position:relative;display:block}
+.thumb-card .tc{position:absolute;left:0;top:0;transform:scale(.5);transform-origin:0 0}
+.thumb-card:focus-visible{outline:3px dashed var(--berry);outline-offset:6px}
+.thumb-card.cur::after{content:"";position:absolute;inset:-7px;box-shadow:0 0 0 3px var(--berry)}
+.thumb .btn{font-size:8px;padding:7px 8px}
+.coll-empty{font-size:9px;line-height:1.7}
+.ed-list{margin-bottom:18px;max-height:46vh;overflow:auto}
 /* trading card (layout from the design canvas, first draft) */
 .tc{width:260px;height:380px;box-sizing:border-box;padding:10px;background:var(--c1);color:#3b2a4a;font-family:'Press Start 2P',monospace;text-shadow:none;
   box-shadow:-4px 0 0 0 #3b2a4a,4px 0 0 0 #3b2a4a,0 -4px 0 0 #3b2a4a,0 4px 0 0 #3b2a4a,8px 8px 0 0 rgba(59,42,74,.18)}
@@ -357,12 +380,12 @@ body.sticky-mode > *:not(.sticky-win){display:none!important}
       <ul class="doclist" id="list"></ul>
     </section>
     <section class="panel px-drop" id="cards" aria-label="Trading Cards">
-      <div class="side-head"><span>TRADING CARDS</span><span class="head-r"><span id="cardCount">0</span><button class="mini-add" id="bCardNew" title="Neue Karte" aria-label="Neue Karte erstellen">+</button></span></div>
+      <div class="side-head"><span>TRADING CARDS</span><span id="cardCount">DECK 0</span></div>
       <div class="cards-body" id="cardsBody">
-        <ul class="cardlist" id="cardList"></ul>
+        <button class="card-stage" id="cardStage" title="Klick dreht die Karte um" aria-label="Gewählte Karte, Klick dreht sie um"></button>
         <div class="cards-empty" id="cardsEmpty">
           <div class="card-back" aria-hidden="true"><i></i></div>
-          <p>Noch keine Karten. Mit + erstellst du deine erste.</p>
+          <p>Keine Karte gewählt. Über DECK wählst du eine aus.</p>
         </div>
       </div>
     </section>
@@ -408,35 +431,59 @@ body.sticky-mode > *:not(.sticky-win){display:none!important}
   </div>
 </div>
 
-<!-- deck -->
+<!-- collection (opened by DECK) -->
 <div class="scrim" id="mDeck">
-  <div class="modal deck-modal px-drop" role="dialog" aria-modal="true" aria-labelledby="hDeck">
-    <h2 id="hDeck">DECK</h2>
-    <p>Hier stellst du bald dein Deck aus deinen Trading Cards zusammen. Neue Karten legst du schon jetzt an.</p>
-    <div class="deck-slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="actions"><button class="btn lilac" id="bDeckNew">+ KARTE</button><span style="flex:1"></span><button class="btn mint" data-close>FERTIG</button></div>
+  <div class="modal coll-modal px-drop" role="dialog" aria-modal="true" aria-labelledby="hDeck">
+    <h2 id="hDeck">SAMMLUNG</h2>
+    <div class="coll-sec">DECK <em id="deckN">0</em><span class="coll-hint">Klick auf eine Karte zeigt sie in der Seitenleiste.</span></div>
+    <div class="coll-row" id="deckRow"></div>
+    <div class="coll-sec">ALLE KARTEN <em id="collN">0</em><span class="opts" id="collFilter"></span></div>
+    <div class="coll-grid" id="collGrid"></div>
+    <p class="coll-empty" id="collEmpty">Noch keine Karten. Neue Karten erstellst du unter OPTIONEN → WRITY (SCHREIB-BUDDY) → EDITOR.</p>
+    <div class="actions"><button class="btn mint" data-close>FERTIG</button></div>
   </div>
 </div>
 
-<!-- card editor -->
-<div class="scrim" id="mCardEd">
-  <div class="modal card-ed px-drop" role="dialog" aria-modal="true" aria-labelledby="hCardEd">
-    <h2 id="hCardEd">NEUE KARTE</h2>
+<!-- editor: overview -->
+<div class="scrim" id="mEditor">
+  <div class="modal ed-modal px-drop" role="dialog" aria-modal="true" aria-labelledby="hEditor">
+    <h2 id="hEditor">EDITOR</h2>
+    <p>Hier erstellst und bearbeitest du deine Trading Cards.</p>
+    <ul class="cardlist ed-list" id="edList"></ul>
+    <p class="coll-empty" id="edEmpty">Noch keine Karten.</p>
+    <div class="actions"><button class="btn ghost" id="edBack">‹ ZURÜCK</button><span style="flex:1"></span><button class="btn lilac" id="edNew">+ NEUE KARTE</button><button class="btn mint" data-close>FERTIG</button></div>
+  </div>
+</div>
+
+<!-- editor: front -->
+<div class="scrim" id="mEdFront">
+  <div class="modal card-ed px-drop" role="dialog" aria-modal="true" aria-labelledby="hEdFront">
+    <h2 id="hEdFront">EDITOR · VORDERSEITE</h2>
     <div class="ce-grid">
-      <form class="ce-form" id="ceForm" autocomplete="off">
+      <form class="ce-form" id="ceFormF" autocomplete="off">
         <div class="ce-field"><span class="ce-label">ART</span><span class="opts" id="ceKind"></span></div>
         <label class="ce-field"><span class="ce-label">TITEL <em id="ceTitleN">0/25</em></span><input id="ceTitle" maxlength="60" placeholder="z. B. Rückwärts gliedern"></label>
-        <label class="ce-field"><span class="ce-label">KURZTEXT · VORDERSEITE <em id="ceShortN">0/120</em></span><textarea id="ceShort" rows="3" maxlength="300" placeholder="Worum geht es, in ein, zwei Sätzen?"></textarea></label>
-        <label class="ce-field"><span class="ce-label">AUSFÜHRUNG · RÜCKSEITE</span><textarea id="ceDetail" rows="4" placeholder="Erklärung, Beispiel, wann man sie einsetzt"></textarea></label>
-        <label class="ce-field" id="ceTplWrap"><span class="ce-label">VORLAGE <em>Lücken in [eckigen Klammern]</em></span><textarea id="ceTpl" rows="3" placeholder="Nachdem gezeigt wurde, dass [Ergebnis], …"></textarea></label>
+        <label class="ce-field"><span class="ce-label">KURZTEXT <em id="ceShortN">0/120</em></span><textarea id="ceShort" rows="4" maxlength="300" placeholder="Worum geht es, in ein, zwei Sätzen?"></textarea></label>
         <label class="ce-field"><span class="ce-label">SCHLAGWORTE <em>mit Komma trennen</em></span><input id="ceTags" placeholder="Gliederung, Kapitel"></label>
       </form>
-      <div class="ce-prev">
-        <div id="cePreview"></div>
-        <span class="opts" id="ceSide"></span>
-      </div>
+      <div class="ce-prev"><div id="cePrevF"></div></div>
     </div>
-    <div class="actions"><button class="btn berry" id="ceDel">LÖSCHEN</button><span style="flex:1"></span><button class="btn ghost" data-close>ABBRECHEN</button><button class="btn mint" id="ceSave">SPEICHERN</button></div>
+    <div class="actions"><button class="btn ghost" id="ceToList">‹ ÜBERSICHT</button><button class="btn berry" id="ceDel">LÖSCHEN</button><span style="flex:1"></span><button class="btn sky" id="ceToBack">RÜCKSEITE ›</button><button class="btn mint" id="ceSaveF">SPEICHERN</button></div>
+  </div>
+</div>
+
+<!-- editor: back -->
+<div class="scrim" id="mEdBack">
+  <div class="modal card-ed px-drop" role="dialog" aria-modal="true" aria-labelledby="hEdBack">
+    <h2 id="hEdBack">EDITOR · RÜCKSEITE</h2>
+    <div class="ce-grid">
+      <form class="ce-form" id="ceFormB" autocomplete="off">
+        <label class="ce-field"><span class="ce-label">AUSFÜHRUNG</span><textarea id="ceDetail" rows="6" placeholder="Erklärung, Beispiel, wann man sie einsetzt"></textarea></label>
+        <label class="ce-field" id="ceTplWrap"><span class="ce-label">VORLAGE <em>Lücken in [eckigen Klammern]</em></span><textarea id="ceTpl" rows="4" placeholder="Nachdem gezeigt wurde, dass [Ergebnis], …"></textarea></label>
+      </form>
+      <div class="ce-prev"><div id="cePrevB"></div></div>
+    </div>
+    <div class="actions"><button class="btn sky" id="ceToFront">‹ VORDERSEITE</button><span style="flex:1"></span><button class="btn mint" id="ceSaveB">SPEICHERN</button></div>
   </div>
 </div>
 
@@ -456,6 +503,7 @@ body.sticky-mode > *:not(.sticky-win){display:none!important}
     <h2 id="hComp">WRITY (SCHREIB-BUDDY)</h2>
     <p>Writy begleitet dich beim Schreiben, feuert dich an und freut sich über dein Tagesziel.</p>
     <div class="row"><span>ANZEIGEN</span><span class="opts" id="oComp"></span></div>
+    <div class="row cards-only"><span>TRADING CARDS · EDITOR</span><button class="btn lilac" id="bEditor">ÖFFNEN ›</button></div>
     <div class="actions"><button class="btn ghost" id="cBack">‹ ZURÜCK</button><button class="btn mint" data-close>FERTIG</button></div>
   </div>
 </div>
@@ -899,7 +947,7 @@ $('#eCopy').onclick = async () => {
   catch(e){ closeModals(); ed.focus(); ed.select(); say('Text markiert – jetzt Strg+C drücken.', 'wiggle', 4000); }
 };
 $('#bExport').onclick = () => openModal('#mExport');
-$('#bDeck').onclick = () => { blip('click'); openModal('#mDeck'); };
+$('#bDeck').onclick = () => { blip('click'); openCollection(); };
 
 /* ---------- trading cards: data + editor ---------- */
 S.cards = Array.isArray(S.cards) ? S.cards : [];
@@ -944,91 +992,161 @@ function cardHTML(c, side){
       <div class="tc-tags">${tags}</div>
     </div></div>`;
 }
+S.deck = Array.isArray(S.deck) ? S.deck : [];
+const cardById = id => S.cards.find(c => c.id === id);
+const pad3 = n => String(n || 0).padStart(3, '0');
+function cleanDeck(){
+  S.deck = S.deck.filter(id => cardById(id));
+  if (S.curCard && !S.deck.includes(S.curCard)) S.curCard = null;
+}
+
+/* sidebar: the selected deck card, or the idle view */
+let stageSide = 'front';
+function fitStage(){
+  const st = $('#cardStage'), body = $('#cardsBody'); if (!st || !st.classList.contains('on')) return;
+  const w = body.clientWidth - 24, h = body.clientHeight - 16;
+  const k = Math.max(.3, Math.min(w / 260, h / 380, 1));
+  st.style.width = Math.round(260 * k) + 'px'; st.style.height = Math.round(380 * k) + 'px';
+  const tc = st.querySelector('.tc'); if (tc) tc.style.transform = 'scale(' + k + ')';
+}
 function renderCards(){
-  const list = $('#cardList'); if (!list) return;
-  list.innerHTML = '';
-  const cards = [...S.cards].sort((a, b) => a.num - b.num);
-  cards.forEach(c => {
+  cleanDeck();
+  const c = S.curCard && cardById(S.curCard), st = $('#cardStage');
+  $('#cardCount').textContent = 'DECK ' + S.deck.length;
+  st.classList.toggle('on', !!c);
+  $('#cardsEmpty').style.display = c ? 'none' : '';
+  st.innerHTML = c ? cardHTML(c, stageSide) : '';
+  fitStage();
+}
+$('#cardStage').onclick = () => { stageSide = stageSide === 'front' ? 'back' : 'front'; blip('click'); renderCards(); };
+window.addEventListener('resize', fitStage);
+try { new ResizeObserver(fitStage).observe($('#cardsBody')); } catch(e){}
+
+/* collection (DECK button) */
+let collFilter = 'all';
+const flipped = new Set();
+function thumb(c, inDeck, where){
+  const div = document.createElement('div'); div.className = 'thumb';
+  const btn = document.createElement('button');
+  btn.className = 'thumb-card' + (where === 'deck' && S.curCard === c.id ? ' cur' : '');
+  btn.innerHTML = cardHTML(c, flipped.has(where + c.id) ? 'back' : 'front');
+  btn.setAttribute('aria-label', where === 'deck' ? 'Karte ' + c.title + ' in der Seitenleiste zeigen' : 'Karte ' + c.title + ' umdrehen');
+  btn.onclick = () => {
+    if (where === 'deck'){ S.curCard = c.id; stageSide = 'front'; persist(); renderCards(); blip('click'); say('Karte gewählt!'); }
+    else { const k = where + c.id; flipped.has(k) ? flipped.delete(k) : flipped.add(k); }
+    renderCollection();
+  };
+  const act = document.createElement('button'); act.className = 'btn ' + (inDeck ? 'ghost' : 'lilac');
+  act.textContent = where === 'deck' ? 'AUS DEM DECK' : (inDeck ? 'IM DECK' : '+ DECK');
+  act.onclick = () => {
+    if (inDeck) S.deck = S.deck.filter(id => id !== c.id); else S.deck.push(c.id);
+    if (!inDeck && !S.curCard) S.curCard = c.id;
+    persist(); renderCards(); renderCollection(); blip('click');
+  };
+  div.append(btn, act);
+  return div;
+}
+function renderCollection(){
+  cleanDeck();
+  const row = $('#deckRow'), grid = $('#collGrid');
+  row.innerHTML = ''; grid.innerHTML = '';
+  S.deck.map(cardById).forEach(c => row.appendChild(thumb(c, true, 'deck')));
+  if (!S.deck.length){ const n = document.createElement('p'); n.className = 'note'; n.textContent = 'Noch leer. Leg Karten mit + DECK hinein.'; row.appendChild(n); }
+  const all = [...S.cards].sort((a, b) => a.num - b.num);
+  all.filter(c => collFilter === 'all' || c.kind === collFilter).forEach(c => grid.appendChild(thumb(c, S.deck.includes(c.id), 'all')));
+  $('#deckN').textContent = S.deck.length; $('#collN').textContent = S.cards.length;
+  $('#collEmpty').style.display = S.cards.length ? 'none' : '';
+  const f = $('#collFilter'); f.innerHTML = '';
+  [['all','ALLE'], ...Object.entries(KINDS).map(([k, v]) => [k, v.label])].forEach(([k, label]) => {
+    const b = document.createElement('button'); b.className = 'btn ghost' + (collFilter === k ? ' on' : ''); b.textContent = label;
+    b.onclick = () => { collFilter = k; renderCollection(); };
+    f.appendChild(b);
+  });
+}
+function openCollection(){ renderCollection(); openModal('#mDeck'); }
+
+/* editor (Optionen → Writy → Editor) */
+function showOnly(sel){
+  document.querySelectorAll('.scrim.open').forEach(m => m.classList.remove('open'));
+  $(sel).classList.add('open');
+}
+function renderEditorList(){
+  const list = $('#edList'); list.innerHTML = '';
+  [...S.cards].sort((a, b) => a.num - b.num).forEach(c => {
     const k = KINDS[c.kind] || KINDS.tipp;
-    const li = document.createElement('li');
-    li.className = 'cardrow'; li.tabIndex = 0;
-    li.innerHTML = `<span class="sw" style="background:${k.c1}">${cardIcon(k.icon, 14)}</span><span class="t"></span><span class="n">#${String(c.num).padStart(3,'0')}</span>`;
+    const li = document.createElement('li'); li.className = 'cardrow'; li.tabIndex = 0;
+    li.innerHTML = `<span class="sw" style="background:${k.c1}">${cardIcon(k.icon, 14)}</span><span class="t"></span><span class="n">#${pad3(c.num)}</span>`;
     li.querySelector('.t').textContent = c.title;
-    li.title = k.label + ': ' + c.title;
     li.onclick = () => openCardEditor(c.id);
     li.onkeydown = e => { if (e.key === 'Enter') openCardEditor(c.id); };
     list.appendChild(li);
   });
-  $('#cardCount').textContent = S.cards.length;
-  $('#cardsEmpty').style.display = S.cards.length ? 'none' : '';
+  $('#edEmpty').style.display = S.cards.length ? 'none' : '';
 }
+function openEditor(){ renderEditorList(); lastFocus = document.activeElement; showOnly('#mEditor'); setTimeout(() => $('#edNew').focus(), 30); }
 
-let ceCard = null, ceSide = 'front', ceDelArmed = false;
-function ceRead(){
-  return Object.assign({}, ceCard, {
-    title: $('#ceTitle').value.trim(), short: $('#ceShort').value.trim(), detail: $('#ceDetail').value.trim(),
-    template: $('#ceTpl').value.trim(), tags: parseTags($('#ceTags').value)
+let ceCard = null, ceDelArmed = false;
+function ceSync(){
+  Object.assign(ceCard, {
+    title: $('#ceTitle').value.trim(), short: $('#ceShort').value.trim(), tags: parseTags($('#ceTags').value),
+    detail: $('#ceDetail').value.trim(), template: $('#ceTpl').value.trim()
   });
 }
-function ceCount(id, out, lim){
-  const n = $(id).value.trim().length, el = $(out);
-  el.textContent = n + '/' + lim; el.classList.toggle('over', n > lim);
-}
+function ceCount(id, out, lim){ const n = $(id).value.trim().length, el = $(out); el.textContent = n + '/' + lim; el.classList.toggle('over', n > lim); }
 function cePreview(){
-  const c = ceRead();
-  $('#cePreview').innerHTML = cardHTML(c, ceSide);
-  $('#ceTplWrap').style.display = c.kind === 'element' ? '' : 'none';
-  ceCount('#ceTitle', '#ceTitleN', LIMITS.title);
-  ceCount('#ceShort', '#ceShortN', LIMITS.short);
+  ceSync();
+  $('#cePrevF').innerHTML = cardHTML(ceCard, 'front');
+  $('#cePrevB').innerHTML = cardHTML(ceCard, 'back');
+  $('#ceTplWrap').style.display = ceCard.kind === 'element' ? '' : 'none';
+  ceCount('#ceTitle', '#ceTitleN', LIMITS.title); ceCount('#ceShort', '#ceShortN', LIMITS.short);
 }
-function ceRenderOpts(){
-  const kindEl = $('#ceKind'); kindEl.innerHTML = '';
+function ceRenderKinds(){
+  const el = $('#ceKind'); el.innerHTML = '';
   Object.entries(KINDS).forEach(([key, k]) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost' + (ceCard.kind === key ? ' on' : ''); b.textContent = k.label;
-    b.onclick = () => { ceCard.kind = key; blip('click'); ceRenderOpts(); cePreview(); };
-    kindEl.appendChild(b);
-  });
-  const sideEl = $('#ceSide'); sideEl.innerHTML = '';
-  [['front','VORDERSEITE'],['back','RÜCKSEITE']].forEach(([key, label]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost' + (ceSide === key ? ' on' : ''); b.textContent = label;
-    b.onclick = () => { ceSide = key; ceRenderOpts(); cePreview(); };
-    sideEl.appendChild(b);
+    b.onclick = () => { ceCard.kind = key; blip('click'); ceRenderKinds(); cePreview(); };
+    el.appendChild(b);
   });
 }
 function openCardEditor(id){
-  const existing = id ? S.cards.find(c => c.id === id) : null;
-  ceCard = existing ? JSON.parse(JSON.stringify(existing))
+  const ex = id ? cardById(id) : null;
+  ceCard = ex ? JSON.parse(JSON.stringify(ex))
     : {id:null, kind:'tipp', title:'', short:'', detail:'', template:'', tags:[], num: S.cards.reduce((m, c) => Math.max(m, c.num || 0), 0) + 1};
-  ceSide = 'front'; ceDelArmed = false;
-  $('#hCardEd').textContent = existing ? 'KARTE BEARBEITEN' : 'NEUE KARTE';
-  $('#ceTitle').value = ceCard.title; $('#ceShort').value = ceCard.short; $('#ceDetail').value = ceCard.detail;
-  $('#ceTpl').value = ceCard.template || ''; $('#ceTags').value = (ceCard.tags || []).join(', ');
-  $('#ceDel').style.display = existing ? '' : 'none'; $('#ceDel').textContent = 'LÖSCHEN';
+  ceDelArmed = false;
+  $('#ceTitle').value = ceCard.title; $('#ceShort').value = ceCard.short; $('#ceTags').value = (ceCard.tags || []).join(', ');
+  $('#ceDetail').value = ceCard.detail || ''; $('#ceTpl').value = ceCard.template || '';
+  $('#ceDel').style.display = ex ? '' : 'none'; $('#ceDel').textContent = 'LÖSCHEN';
   $('#ceTitle').classList.remove('need');
-  ceRenderOpts(); cePreview();
-  document.querySelectorAll('.scrim.open').forEach(m => m.classList.remove('open'));
-  openModal('#mCardEd');
-  setTimeout(() => $('#ceTitle').focus(), 30);
+  ceRenderKinds(); cePreview();
+  showOnly('#mEdFront'); setTimeout(() => $('#ceTitle').focus(), 30);
 }
 function saveCard(){
-  const c = ceRead();
-  if (!c.title){ const t = $('#ceTitle'); t.classList.remove('need'); void t.offsetWidth; t.classList.add('need'); t.focus(); say('Die Karte braucht einen Titel.', 'wiggle'); return; }
-  c.updated = Date.now();
+  cePreview();
+  if (!ceCard.title){
+    showOnly('#mEdFront');
+    const t = $('#ceTitle'); t.classList.remove('need'); void t.offsetWidth; t.classList.add('need'); t.focus();
+    say('Die Karte braucht einen Titel.', 'wiggle'); return;
+  }
+  const c = JSON.parse(JSON.stringify(ceCard)); c.updated = Date.now();
   if (!c.id){ c.id = uid(); c.created = c.updated; S.cards.push(c); }
   else { const i = S.cards.findIndex(x => x.id === c.id); if (i >= 0) S.cards[i] = c; else S.cards.push(c); }
-  if (c.kind !== 'element') c.template = c.template || '';
-  persist(); renderCards(); closeModals(); blip('save'); say('Karte gespeichert!');
+  persist(); renderCards(); blip('save'); say('Karte gespeichert!');
+  openEditor();
 }
-$('#ceForm').addEventListener('input', cePreview);
-$('#ceForm').addEventListener('submit', e => { e.preventDefault(); saveCard(); });
-$('#ceSave').onclick = saveCard;
+['#ceFormF', '#ceFormB'].forEach(f => { $(f).addEventListener('input', cePreview); $(f).addEventListener('submit', e => { e.preventDefault(); saveCard(); }); });
+$('#ceSaveF').onclick = saveCard; $('#ceSaveB').onclick = saveCard;
+$('#ceToBack').onclick = () => { cePreview(); showOnly('#mEdBack'); setTimeout(() => $('#ceDetail').focus(), 30); };
+$('#ceToFront').onclick = () => { cePreview(); showOnly('#mEdFront'); setTimeout(() => $('#ceTitle').focus(), 30); };
+$('#ceToList').onclick = () => openEditor();
 $('#ceDel').onclick = () => {
   if (!ceDelArmed){ ceDelArmed = true; $('#ceDel').textContent = 'WIRKLICH LÖSCHEN?'; return; }
-  S.cards = S.cards.filter(c => c.id !== ceCard.id);
-  persist(); renderCards(); closeModals(); blip('del'); say('Karte gelöscht.', 'wiggle');
+  S.cards = S.cards.filter(c => c.id !== ceCard.id); cleanDeck();
+  persist(); renderCards(); blip('del'); say('Karte gelöscht.', 'wiggle');
+  openEditor();
 };
-$('#bCardNew').onclick = () => openCardEditor(null);
-$('#bDeckNew').onclick = () => openCardEditor(null);
+$('#edNew').onclick = () => openCardEditor(null);
+$('#edBack').onclick = () => { renderSettings(); showOnly('#mCompanion'); };
+$('#bEditor').onclick = openEditor;
 
 /* fullscreen */
 let fsOn = false;
